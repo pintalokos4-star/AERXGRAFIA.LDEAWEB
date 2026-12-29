@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AERXGRAFIA LDEA — Tienda de Stickers & Diseños</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#D61C2E',
+                            redDark: '#B31525',
+                            blue: '#0038A8',
+                            blueDark: '#00287A',
+                            white: '#FFFFFF',
+                            soft: '#F4F6FA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Fondo cuadriculado tipo PNG transparente para que los stickers resalten */
+        .bg-checkerboard {
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+                linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+                linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+
+        /* Sombra realista para stickers */
+        .sticker-shadow {
+            filter: drop-shadow(0 12px 16px rgba(0, 56, 168, 0.20));
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease;
+        }
+        .sticker-container:hover .sticker-shadow {
+            transform: scale(1.06) rotate(-1.5deg);
+            filter: drop-shadow(0 18px 24px rgba(214, 28, 46, 0.25));
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .drawer-animate {
+            animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Franja deportiva diagonal */
+        .hero-stripe {
+            background: linear-gradient(135deg, #0038A8 0%, #0038A8 62%, #D61C2E 62.5%, #D61C2E 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-900 font-sans antialiased min-h-screen flex flex-col" style="background: linear-gradient(180deg, #D61C2E 0%, #B31525 100%);">
+
+    <!-- BARRA DE ANUNCIO SUPERIOR -->
+    <div class="bg-[#002673] text-white text-xs sm:text-sm font-bold py-2.5 px-4 text-center tracking-wide shadow-sm">
+        🇨🇱 🇦🇷 🇺🇾 <span class="uppercase tracking-wider">Envíos a Chile, Argentina y Uruguay</span> · Pagá fácil con <span class="underline decoration-white/70">Prex</span> en UYU o USD
+    </div>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-brand-blue shadow-sm">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Marca -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl hero-stripe flex items-center justify-center text-white font-black text-lg shadow-md shrink-0 select-none">
+                    AL
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight leading-none">
+                        <span class="text-brand-blue">AERXGRAFIA</span>
+                        <span class="text-brand-red">LDEA</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-widest mt-0.5 truncate">
+                        Stickers & Diseños Exclusivos
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles: Moneda, Modo Editor, Carrito -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Selector de moneda -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Selector de moneda">
+                    <button
+                        type="button"
+                        id="btn-currency-uyu"
+                        class="currency-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                    >
+                        UYU $U
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-currency-usd"
+                        class="currency-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                    >
+                        USD $
+                    </button>
+                </div>
+
+                <!-- Botón Modo Editor -->
+                <button
+                    type="button"
+                    id="btn-editor-toggle"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                    title="Acceso al Modo Editor"
+                >
+                    <svg id="editor-lock-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    <span id="editor-btn-label" class="hidden sm:inline">Editor</span>
+                </button>
+
+                <!-- Botón Carrito -->
+                <button
+                    type="button"
+                    id="btn-open-cart"
+                    class="relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-red/25 transition-all active:scale-95 cursor-pointer"
+                >
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Carrito</span>
+                    <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-brand-red text-xs font-black flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- PANEL DE CONTROL DEL MODO EDITOR (Solo visible cuando el editor inició sesión) -->
+    <section id="editor-panel" class="hidden bg-brand-blue text-white border-b-4 border-brand-red shadow-lg">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-white/20">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-full bg-brand-red text-white text-xs font-black uppercase tracking-wider">Modo Editor Activo</span>
+                    <p class="text-sm text-blue-100">Editá tus 4 diseños, precios, Prex y Gmail. Todo se guarda automáticamente.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="btn-open-orders"
+                        class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                    >
+                        📋 Pedidos (<span id="orders-count">0</span>)
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-logout-editor"
+                        class="px-3.5 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                    >
+                        Salir del Editor
+                    </button>
+                </div>
+            </div>
+
+            <!-- Configuración general -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Cotización USD / UYU -->
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                    <label for="cfg-rate" class="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1.5">Cotización (1 USD = ? UYU)</label>
+                    <input type="number" step="0.5" min="1" id="cfg-rate" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    <p class="text-[11px] text-blue-100 mt-1.5">Se usa para convertir precios automáticamente.</p>
+                </div>
+
+                <!-- Cuenta / Enlace Prex -->
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                    <label for="cfg-prex-number" class="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1.5">N° de Cuenta Prex</label>
+                    <input type="text" id="cfg-prex-number" placeholder="Ej: 12345678" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    <input type="url" id="cfg-prex-link" placeholder="Enlace de pago Prex (opcional)" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-brand-red">
+                </div>
+
+                <!-- WhatsApp -->
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                    <label for="cfg-whatsapp" class="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1.5">Tu WhatsApp (avisos)</label>
+                    <input type="text" id="cfg-whatsapp" placeholder="Ej: 59899123456" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm mb-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <p class="text-[11px] text-blue-100 leading-tight">Con código de país, sin + ni espacios.</p>
+                </div>
+
+                <!-- Gmail y FormSubmit -->
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                    <label for="cfg-gmail" class="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1.5">Tu Gmail para avisos</label>
+                    <input type="email" id="cfg-gmail" placeholder="tuemail@gmail.com" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    <label class="flex items-center gap-2 text-[11px] text-blue-100 cursor-pointer">
+                        <input type="checkbox" id="cfg-use-formsubmit" class="rounded accent-brand-red">
+                        <span>Envío automático vía FormSubmit</span>
+                    </label>
+                </div>
+
+                <!-- Seguridad del Editor -->
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-blue-100 mb-1.5">Acceso Modo Editor</label>
+                    <input type="text" id="cfg-admin-user" placeholder="Usuario" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-brand-red">
+                    <input type="text" id="cfg-admin-pass" placeholder="Contraseña" class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-brand-red">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-grow">
+        <!-- Banner de bienvenida -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-brand-blue text-xs sm:text-sm font-black uppercase tracking-wider shadow-sm self-start sm:self-auto">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-red"></span>
+                Catálogo Oficial
+            </div>
+            <div class="text-xs font-semibold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-white/40 self-start sm:self-auto shadow-md">
+                Cotización actual: <span id="rate-display" class="text-brand-blue font-bold">1 USD = 40 UYU</span>
+            </div>
+        </div>
+
+        <!-- CUADRÍCULA DE EXACTAMENTE 4 VENTANAS -->
+        <div id="stickers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Renderizado dinámico por JS -->
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <div class="font-bold">
+                <span class="text-brand-blue">AERXGRAFIA</span> <span class="text-brand-red">LDEA</span> · © 2026
+            </div>
+            <p class="text-center sm:text-right">
+                Pagos seguros vía <strong class="text-slate-700">Prex Uruguay</strong> · Avisos de pedido directos a Gmail
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL LOGIN MODO EDITOR ==================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-t-8 border-brand-blue overflow-hidden modal-animate">
+            <div class="p-6 sm:p-8">
+                <div class="flex items-start justify-between mb-5">
+                    <div>
+                        <h3 class="text-xl font-black text-brand-blue">Acceso Modo Editor</h3>
+                        <p class="text-sm text-slate-500 mt-1">Ingresá tu usuario y contraseña para administrar la tienda.</p>
+                    </div>
+                    <button type="button" id="close-login-modal" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Guía de credenciales iniciales -->
+                <div class="mb-5 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-brand-blue">
+                    <strong>Acceso inicial por defecto:</strong> usuario <code class="font-bold bg-white px-1.5 py-0.5 rounded">admin</code> · contraseña <code class="font-bold bg-white px-1.5 py-0.5 rounded">aerxgrafia</code>. (Podés cambiarlos dentro del panel).
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-user" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nombre de Usuario</label>
+                        <input type="text" id="login-user" required autocomplete="username" placeholder="Ej: admin" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none text-sm font-medium">
+                    </div>
+                    <div>
+                        <label for="login-pass" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Contraseña</label>
+                        <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 outline-none text-sm font-medium">
+                    </div>
+                    <p id="login-error" class="hidden text-xs font-bold text-brand-red bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                        Usuario o contraseña incorrectos.
+                    </p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm shadow-lg shadow-brand-red/25 transition-all cursor-pointer">
+                        Ingresar al Modo Editor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER CARRITO DE COMPRAS ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col drawer-animate">
+            <div class="px-6 py-4 bg-brand-blue text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <h3 class="text-lg font-black">Tu Carrito</h3>
+                </div>
+                <button type="button" id="close-cart" class="p-1.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Lista de productos -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Dinámico -->
+            </div>
+
+            <!-- Resumen y botón finalizar -->
+            <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-4">
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-base font-black text-slate-900">
+                        <span>Total (<span id="cart-primary-curr">UYU</span>)</span>
+                        <span id="cart-total-primary" class="text-brand-blue text-xl">$U 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>Equivalente aproximado</span>
+                        <span id="cart-total-secondary">USD 0.00</span>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    id="btn-go-checkout"
+                    class="w-full py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-black text-sm shadow-lg shadow-brand-red/25 transition-all cursor-pointer"
+                >
+                    Finalizar Compra
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CHECKOUT (PREX + GMAIL) ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col modal-animate">
+            <div class="px-6 py-4 bg-brand-blue text-white flex items-center justify-between shrink-0">
+                <h3 class="text-lg font-black">Finalizar Pedido — Pago Prex</h3>
+                <button type="button" id="close-checkout" class="p-1.5 rounded-full hover:bg-white/15 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- PASO 1: Formulario -->
+                <div id="checkout-step-form" class="space-y-5">
+                    <!-- Instrucciones Prex -->
+                    <div class="p-4 rounded-2xl bg-blue-50 border-2 border-brand-blue/20 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase tracking-wider text-brand-blue">Instrucciones de Pago · Prex Uruguay</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-red text-white">Directo al dueño</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-blue-200">
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-500">N° de cuenta Prex</p>
+                                <p id="checkout-prex-number" class="text-lg font-black text-brand-blue tracking-wide">No configurado</p>
+                            </div>
+                            <button type="button" id="btn-copy-prex" class="px-3 py-1.5 rounded-lg bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-bold transition-colors cursor-pointer">
+                                Copiar número
+                            </button>
+                        </div>
+                        <a id="checkout-prex-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full text-center py-2 rounded-xl bg-brand-blue text-white text-xs font-bold hover:bg-brand-blueDark transition-colors">
+                            Abrir enlace de pago Prex ↗
+                        </a>
+                        <p class="text-xs text-slate-600">
+                            Monto a transferir: <strong id="checkout-amount-uyu" class="text-brand-blue"></strong> / <strong id="checkout-amount-usd" class="text-brand-red"></strong>
+                        </p>
+                    </div>
+
+                    <form id="checkout-form" class="space-y-3.5">
+                        <div>
+                            <label for="buyer-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Tu Nombre Completo *</label>
+                            <input type="text" id="buyer-name" required placeholder="Ej: Lucas Pérez" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="buyer-contact" class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp o Email de contacto *</label>
+                            <input type="text" id="buyer-contact" required placeholder="Ej: 099 123 456 o lucas@mail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="buyer-country" class="block text-xs font-bold uppercase text-slate-600 mb-1">País de envío *</label>
+                            <select id="buyer-country" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none text-sm font-semibold bg-white">
+                                <option value="Uruguay">🇺🇾 Uruguay</option>
+                                <option value="Argentina">🇦🇷 Argentina</option>
+                                <option value="Chile">🇨🇱 Chile</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="buyer-notes" class="block text-xs font-bold uppercase text-slate-600 mb-1">Notas del pedido (opcional)</label>
+                            <textarea id="buyer-notes" rows="2" placeholder="Ej: Ciudad para envío o comprobante Prex" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none text-sm resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-black text-sm shadow-lg shadow-brand-red/25 transition-all cursor-pointer">
+                            Confirmar Pedido
+                        </button>
+                    </form>
+                </div>
+
+                <!-- PASO 2: Pedido Confirmado -->
+                <div id="checkout-step-done" class="hidden space-y-4">
+                    <div class="text-center py-2">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <h4 class="text-xl font-black text-slate-900">¡Pedido registrado!</h4>
+                        <p class="text-xs text-slate-500 mt-1">Orden <strong id="done-order-id" class="text-brand-blue"></strong></p>
+                    </div>
+
+                    <div id="done-summary-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5 text-slate-700 whitespace-pre-line"></div>
+
+                    <p id="formsubmit-status" class="hidden text-xs font-semibold text-center px-3 py-2 rounded-xl"></p>
+
+                    <a
+                        id="btn-send-whatsapp"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/25 transition-all"
+                    >
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.98L0 24l6.22-1.63a11.93 11.93 0 005.84 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zm-8.46 18.36h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.22-3.75.98 1-3.65-.24-.37a9.89 9.89 0 01-1.52-5.24c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 012.91 7.02c0 5.47-4.46 9.91-9.92 9.91zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+                        Enviar aviso por WhatsApp
+                    </a>
+
+                    <a
+                        id="btn-send-gmail"
+                        href="#"
+                        class="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white font-black text-sm shadow-lg transition-all"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        Enviar aviso al Gmail del dueño
+                    </a>
+
+                    <button type="button" id="btn-finish-done" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 cursor-pointer">
+                        Volver a la tienda
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL HISTORIAL DE PEDIDOS (EDITOR) ==================== -->
+    <div id="orders-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col modal-animate">
+            <div class="px-6 py-4 bg-brand-blue text-white flex items-center justify-between">
+                <h3 class="text-lg font-black">Historial de Pedidos</h3>
+                <button type="button" id="close-orders-modal" class="p-1.5 rounded-full hover:bg-white/15 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="orders-list" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" id="btn-clear-orders" class="text-xs font-bold text-brand-red hover:underline cursor-pointer">Limpiar historial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL VISTA PREVIA DE STICKER ==================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
+        <div class="w-full max-w-xl bg-white rounded-3xl overflow-hidden shadow-2xl modal-animate">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                <div>
+                    <h3 id="preview-title" class="text-lg font-black text-brand-blue"></h3>
+                    <p id="preview-price" class="text-sm font-bold text-brand-red"></p>
+                </div>
+                <button type="button" id="close-preview" class="p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-10 bg-checkerboard flex items-center justify-center min-h-[300px]">
+                <img id="preview-img" src="" alt="Vista previa" class="max-w-full max-h-[55vh] object-contain sticker-shadow">
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE AVISOS -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-brand-blue text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border-l-4 border-brand-red flex items-center gap-2">
+            <span id="toast-msg">Guardado</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'aerxgrafia_ldea_store_v1';
+
+        const defaultState = {
+            currency: 'UYU',
+            exchangeRate: 40,
+            adminUser: 'admin',
+            adminPass: 'aerxgrafia',
+            prexNumber: '12345678',
+            prexLink: '',
+            whatsapp: '59899123456',
+            gmail: 'aerxgrafia.ldea@gmail.com',
+            useFormSubmit: false,
+            slots: [
+                { id: 0, title: 'Diseño #1', priceUSD: 2.50, priceUYU: 100, image: null, published: true },
+                { id: 1, title: 'Diseño #2', priceUSD: 3.00, priceUYU: 120, image: null, published: true },
+                { id: 2, title: 'Diseño #3', priceUSD: 3.50, priceUYU: 140, image: null, published: true },
+                { id: 3, title: 'Diseño #4', priceUSD: 4.00, priceUYU: 160, image: null, published: true }
+            ],
+            cart: [],
+            orders: []
+        };
+
+        let state = loadState();
+        let isEditorMode = false;
+        let toastTimer = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...defaultState,
+                        ...parsed,
+                        slots: Array.isArray(parsed.slots) && parsed.slots.length === 4 ? parsed.slots : defaultState.slots,
+                        cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+                        orders: Array.isArray(parsed.orders) ? parsed.orders : []
+                    };
+                }
+            } catch (err) {
+                console.error('Error al cargar estado:', err);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState(msg = null) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (msg) showToast(msg);
+            } catch (err) {
+                console.error('Error al guardar:', err);
+                showToast('No hay espacio suficiente en el navegador para esa imagen.');
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('translate-y-20', 'opacity-0');
+            el.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('translate-y-0', 'opacity-100');
+                el.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function formatPrice(slot, curr = state.currency) {
+            if (curr === 'USD') return `USD ${Number(slot.priceUSD || 0).toFixed(2)}`;
+            return `$U ${Math.round(Number(slot.priceUYU || 0))}`;
+        }
+
+        // ==================== MONEDA ====================
+        function updateCurrencyUI() {
+            const isUYU = state.currency === 'UYU';
+            const btnUYU = document.getElementById('btn-currency-uyu');
+            const btnUSD = document.getElementById('btn-currency-usd');
+
+            btnUYU.className = `currency-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${isUYU ? 'bg-brand-blue text-white shadow' : 'text-slate-600 hover:text-brand-blue'}`;
+            btnUSD.className = `currency-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${!isUYU ? 'bg-brand-red text-white shadow' : 'text-slate-600 hover:text-brand-red'}`;
+
+            document.getElementById('rate-display').textContent = `1 USD = ${state.exchangeRate} UYU`;
+        }
+
+        document.getElementById('btn-currency-uyu').addEventListener('click', () => {
+            state.currency = 'UYU';
+            saveState('Moneda cambiada a UYU ($U)');
+            renderAll();
+        });
+        document.getElementById('btn-currency-usd').addEventListener('click', () => {
+            state.currency = 'USD';
+            saveState('Moneda cambiada a USD ($)');
+            renderAll();
+        });
+
+        // ==================== MODO EDITOR ====================
+        function updateEditorUI() {
+            const panel = document.getElementById('editor-panel');
+            const toggleBtn = document.getElementById('btn-editor-toggle');
+            const label = document.getElementById('editor-btn-label');
+
+            if (isEditorMode) {
+                panel.classList.remove('hidden');
+                toggleBtn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-brand-blue bg-brand-blue text-white text-xs sm:text-sm font-bold transition-all cursor-pointer';
+                label.textContent = 'Editor ON';
+            } else {
+                panel.classList.add('hidden');
+                toggleBtn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-brand-blue/30 text-brand-blue hover:bg-brand-blue hover:text-white text-xs sm:text-sm font-bold transition-all cursor-pointer';
+                label.textContent = 'Editor';
+            }
+
+            document.getElementById('cfg-rate').value = state.exchangeRate;
+            document.getElementById('cfg-prex-number').value = state.prexNumber;
+            document.getElementById('cfg-prex-link').value = state.prexLink;
+            document.getElementById('cfg-whatsapp').value = state.whatsapp || '';
+            document.getElementById('cfg-gmail').value = state.gmail;
+            document.getElementById('cfg-use-formsubmit').checked = Boolean(state.useFormSubmit);
+            document.getElementById('cfg-admin-user').value = state.adminUser;
+            document.getElementById('cfg-admin-pass').value = state.adminPass;
+            document.getElementById('orders-count').textContent = state.orders.length;
+        }
+
+        // Inputs del panel editor
+        document.getElementById('cfg-rate').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val > 0) {
+                state.exchangeRate = val;
+                saveState();
+                updateCurrencyUI();
+            }
+        });
+        document.getElementById('cfg-prex-number').addEventListener('input', (e) => { state.prexNumber = e.target.value.trim(); saveState(); });
+        document.getElementById('cfg-prex-link').addEventListener('input', (e) => { state.prexLink = e.target.value.trim(); saveState(); });
+        document.getElementById('cfg-whatsapp').addEventListener('input', (e) => {
+            state.whatsapp = e.target.value.replace(/[^\d]/g, '');
+            e.target.value = state.whatsapp;
+            saveState();
+        });
+        document.getElementById('cfg-gmail').addEventListener('input', (e) => { state.gmail = e.target.value.trim(); saveState(); });
+        document.getElementById('cfg-use-formsubmit').addEventListener('change', (e) => { state.useFormSubmit = e.target.checked; saveState('Configuración de aviso actualizada'); });
+        document.getElementById('cfg-admin-user').addEventListener('change', (e) => {
+            if (e.target.value.trim()) { state.adminUser = e.target.value.trim(); saveState('Usuario del editor actualizado'); }
+        });
+        document.getElementById('cfg-admin-pass').addEventListener('change', (e) => {
+            if (e.target.value.trim()) { state.adminPass = e.target.value.trim(); saveState('Contraseña del editor actualizada'); }
+        });
+
+        const loginModal = document.getElementById('login-modal');
+        document.getElementById('btn-editor-toggle').addEventListener('click', () => {
+            if (isEditorMode) {
+                document.getElementById('editor-panel').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-form').reset();
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+        });
+        document.getElementById('close-login-modal').addEventListener('click', () => {
+            loginModal.classList.add('hidden');
+            loginModal.classList.remove('flex');
+        });
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value;
+            if (u === state.adminUser && p === state.adminPass) {
+                isEditorMode = true;
+                loginModal.classList.add('hidden');
+                loginModal.classList.remove('flex');
+                showToast('Modo Editor activado');
+                renderAll();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+        document.getElementById('btn-logout-editor').addEventListener('click', () => {
+            isEditorMode = false;
+            showToast('Saliste del Modo Editor');
+            renderAll();
+        });
+
+        // ==================== RENDER DE LAS 4 VENTANAS ====================
+        function renderGrid() {
+            const grid = document.getElementById('stickers-grid');
+            grid.innerHTML = '';
+
+            state.slots.forEach((slot, idx) => {
+                const isAvailable = slot.published && Boolean(slot.image);
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col';
+
+                if (isEditorMode) {
+                    // Vista en Modo Editor
+                    card.innerHTML = `
+                        <div class="px-4 py-2.5 flex items-center justify-between ${slot.published ? 'bg-brand-blue text-white' : 'bg-slate-600 text-white'}">
+                            <span class="text-xs font-black uppercase tracking-wider">Ventana #${idx + 1}</span>
+                            <button type="button" class="toggle-publish text-[11px] font-bold px-2.5 py-1 rounded-full ${slot.published ? 'bg-brand-red text-white' : 'bg-emerald-500 text-white'} cursor-pointer" data-idx="${idx}">
+                                ${slot.published ? 'Ocultar' : 'Publicar'}
+                            </button>
+                        </div>
+
+                        <div class="drop-zone relative aspect-square bg-checkerboard flex items-center justify-center border-b-2 border-dashed border-slate-300 cursor-pointer overflow-hidden" data-idx="${idx}">
+                            <input type="file" accept="image/*" id="file-input-${idx}" class="hidden" data-idx="${idx}">
+                            ${slot.image ? `
+                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow">
+                                <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
+                            ` : `
+                                <div class="text-center p-4 pointer-events-none">
+                                    <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-2">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    </div>
+                                    <p class="text-xs font-bold text-slate-700">Subir o arrastrar sticker</p>
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="p-4 space-y-3 flex-1 flex flex-col">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Título del diseño</label>
+                                <input type="text" class="edit-title w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-brand-blue outline-none" value="${escapeHtml(slot.title)}" data-idx="${idx}">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio UYU ($U)</label>
+                                    <input type="number" step="1" min="0" class="edit-uyu w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-blue focus:border-brand-blue outline-none" value="${slot.priceUYU}" data-idx="${idx}">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio USD ($)</label>
+                                    <input type="number" step="0.1" min="0" class="edit-usd w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-red focus:border-brand-red outline-none" value="${Number(slot.priceUSD).toFixed(2)}" data-idx="${idx}">
+                                </div>
+                            </div>
+                            <button type="button" class="btn-upload-trigger mt-auto w-full py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-bold cursor-pointer" data-idx="${idx}">
+                                ${slot.image ? 'Cambiar imagen' : 'Elegir imagen'}
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    // Vista Cliente
+                    card.innerHTML = `
+                        <div class="relative aspect-square bg-checkerboard flex items-center justify-center p-4 overflow-hidden ${isAvailable ? 'sticker-container cursor-pointer preview-trigger' : ''}" data-idx="${idx}">
+                            ${slot.published && slot.image ? `
+                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow select-none">
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-brand-blue text-white text-[10px] font-black uppercase tracking-wider shadow">Sticker</span>
+                            ` : `
+                                <div class="text-center p-4">
+                                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-200/80 text-slate-400 flex items-center justify-center mb-3 font-black text-xl">
+                                        ?
+                                    </div>
+                                    <p class="text-sm font-black text-slate-500 uppercase tracking-wide">Próximamente</p>
+                                    <p class="text-xs text-slate-400 mt-1">Nuevo diseño en camino</p>
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3 border-t border-slate-100">
+                            <div>
+                                <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(slot.published ? slot.title : 'Próximamente')}</h3>
+                                ${isAvailable ? `
+                                    <p class="text-xl font-black text-brand-red mt-0.5">${formatPrice(slot)}</p>
+                                    <p class="text-[11px] font-semibold text-slate-400">
+                                        Equiv: ${formatPrice(slot, state.currency === 'UYU' ? 'USD' : 'UYU')}
+                                    </p>
+                                ` : `
+                                    <p class="text-sm font-bold text-slate-400 mt-1">No disponible aún</p>
+                                `}
+                            </div>
+
+                            ${isAvailable ? `
+                                <button type="button" class="add-to-cart w-full py-2.5 rounded-xl bg-brand-blue hover:bg-brand-red text-white text-sm font-bold transition-colors shadow-sm cursor-pointer active:scale-95" data-idx="${idx}">
+                                    Agregar al carrito
+                                </button>
+                            ` : `
+                                <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-bold cursor-not-allowed">
+                                    Próximamente
+                                </button>
+                            `}
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+
+            bindGridEvents();
+        }
+
+        function bindGridEvents() {
+            // Cliente: Agregar al carrito
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', () => addToCart(Number(btn.dataset.idx)));
+            });
+            // Cliente: Vista previa
+            document.querySelectorAll('.preview-trigger').forEach(el => {
+                el.addEventListener('click', () => openPreview(Number(el.dataset.idx)));
+            });
+
+            // Editor: Publicar / Ocultar
+            document.querySelectorAll('.toggle-publish').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    state.slots[idx].published = !state.slots[idx].published;
+                    saveState(state.slots[idx].published ? 'Diseño publicado' : 'Diseño ocultado');
+                    renderGrid();
+                });
+            });
+
+            // Editor: Subir / Arrastrar
+            document.querySelectorAll('.btn-upload-trigger').forEach(btn => {
+                btn.addEventListener('click', () => document.getElementById(`file-input-${btn.dataset.idx}`).click());
+            });
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                const idx = Number(zone.dataset.idx);
+                zone.addEventListener('click', (e) => {
+                    if (!e.target.closest('button')) document.getElementById(`file-input-${idx}`).click();
+                });
+                ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    zone.classList.add('border-brand-red', 'bg-red-50');
+                }));
+                ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('border-brand-red', 'bg-red-50');
+                }));
+                zone.addEventListener('drop', (e) => {
+                    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageUpload(e.dataTransfer.files[0], idx);
+                });
+            });
+            document.querySelectorAll('input[type="file"]').forEach(inp => {
+                inp.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0], Number(e.target.dataset.idx));
+                });
+            });
+            document.querySelectorAll('.remove-img').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.slots[Number(btn.dataset.idx)].image = null;
+                    saveState('Imagen quitada');
+                    renderGrid();
+                });
+            });
+
+            // Editor: Título y Precios sincronizados
+            document.querySelectorAll('.edit-title').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    state.slots[Number(e.target.dataset.idx)].title = e.target.value;
+                    saveState();
+                });
+            });
+            document.querySelectorAll('.edit-uyu').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = Number(e.target.dataset.idx);
+                    const uyu = parseFloat(e.target.value) || 0;
+                    state.slots[idx].priceUYU = uyu;
+                    state.slots[idx].priceUSD = Number((uyu / state.exchangeRate).toFixed(2));
+                    const usdInp = document.querySelector(`.edit-usd[data-idx="${idx}"]`);
+                    if (usdInp) usdInp.value = state.slots[idx].priceUSD.toFixed(2);
+                    saveState();
+                });
+            });
+            document.querySelectorAll('.edit-usd').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = Number(e.target.dataset.idx);
+                    const usd = parseFloat(e.target.value) || 0;
+                    state.slots[idx].priceUSD = usd;
+                    state.slots[idx].priceUYU = Math.round(usd * state.exchangeRate);
+                    const uyuInp = document.querySelector(`.edit-uyu[data-idx="${idx}"]`);
+                    if (uyuInp) uyuInp.value = state.slots[idx].priceUYU;
+                    saveState();
+                });
+            });
+        }
+
+        function handleImageUpload(file, idx) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Subí una imagen válida (PNG, JPG o WEBP).');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.slots[idx].image = ev.target.result;
+                saveState('Sticker actualizado');
+                renderGrid();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==================== VISTA PREVIA ====================
+        const previewModal = document.getElementById('preview-modal');
+        function openPreview(idx) {
+            const slot = state.slots[idx];
+            if (!slot || !slot.image || !slot.published) return;
+            document.getElementById('preview-title').textContent = slot.title;
+            document.getElementById('preview-price').textContent = `${formatPrice(slot)} · (${formatPrice(slot, state.currency === 'UYU' ? 'USD' : 'UYU')})`;
+            document.getElementById('preview-img').src = slot.image;
+            previewModal.classList.remove('hidden');
+            previewModal.classList.add('flex');
+        }
+        document.getElementById('close-preview').addEventListener('click', () => {
+            previewModal.classList.add('hidden');
+            previewModal.classList.remove('flex');
+        });
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) {
+                previewModal.classList.add('hidden');
+                previewModal.classList.remove('flex');
+            }
+        });
+
+        // ==================== CARRITO ====================
+        function addToCart(slotIdx) {
+            const slot = state.slots[slotIdx];
+            const existing = state.cart.find(item => item.id === slot.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ id: slot.id, qty: 1 });
+            }
+            saveState(`"${slot.title}" agregado al carrito`);
+            renderCart();
+        }
+
+        function getCartTotals() {
+            let totalUYU = 0;
+            let totalUSD = 0;
+            let count = 0;
+            state.cart.forEach(item => {
+                const slot = state.slots.find(s => s.id === item.id);
+                if (slot) {
+                    totalUYU += Number(slot.priceUYU || 0) * item.qty;
+                    totalUSD += Number(slot.priceUSD || 0) * item.qty;
+                    count += item.qty;
+                }
+            });
+            return { totalUYU: Math.round(totalUYU), totalUSD: Number(totalUSD.toFixed(2)), count };
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totals = getCartTotals();
+            document.getElementById('cart-badge').textContent = totals.count;
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <p class="text-sm font-bold">Tu carrito está vacío</p>
+                        <p class="text-xs mt-1">Agregá stickers del catálogo para comprar.</p>
+                    </div>
+                `;
+                document.getElementById('btn-go-checkout').disabled = true;
+            } else {
+                document.getElementById('btn-go-checkout').disabled = false;
+                container.innerHTML = state.cart.map(item => {
+                    const slot = state.slots.find(s => s.id === item.id);
+                    if (!slot) return '';
+                    return `
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="w-16 h-16 rounded-xl bg-checkerboard flex items-center justify-center shrink-0 overflow-hidden p-1">
+                                ${slot.image ? `<img src="${slot.image}" class="w-full h-full object-contain">` : ''}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(slot.title)}</p>
+                                <p class="text-xs font-bold text-brand-red">${formatPrice(slot)} c/u</p>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button type="button" class="qty-dec w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs cursor-pointer" data-id="${item.id}">-</button>
+                                    <span class="text-xs font-black w-5 text-center">${item.qty}</span>
+                                    <button type="button" class="qty-inc w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs cursor-pointer" data-id="${item.id}">+</button>
+                                </div>
+                            </div>
+                            <button type="button" class="cart-rem text-slate-400 hover:text-brand-red p-1 cursor-pointer" data-id="${item.id}" title="Quitar">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.qty-inc').forEach(b => b.addEventListener('click', () => {
+                    const it = state.cart.find(i => i.id === Number(b.dataset.id));
+                    if (it) { it.qty++; saveState(); renderCart(); }
+                }));
+                container.querySelectorAll('.qty-dec').forEach(b => b.addEventListener('click', () => {
+                    const it = state.cart.find(i => i.id === Number(b.dataset.id));
+                    if (it) {
+                        it.qty--;
+                        if (it.qty <= 0) state.cart = state.cart.filter(i => i.id !== it.id);
+                        saveState(); renderCart();
+                    }
+                }));
+                container.querySelectorAll('.cart-rem').forEach(b => b.addEventListener('click', () => {
+                    state.cart = state.cart.filter(i => i.id !== Number(b.dataset.id));
+                    saveState(); renderCart();
+                }));
+            }
+
+            const isUYU = state.currency === 'UYU';
+            document.getElementById('cart-primary-curr').textContent = state.currency;
+            document.getElementById('cart-total-primary').textContent = isUYU ? `$U ${totals.totalUYU}` : `USD ${totals.totalUSD.toFixed(2)}`;
+            document.getElementById('cart-total-secondary').textContent = isUYU ? `USD ${totals.totalUSD.toFixed(2)}` : `$U ${totals.totalUYU}`;
+        }
+
+        const cartDrawer = document.getElementById('cart-drawer');
+        document.getElementById('btn-open-cart').addEventListener('click', () => {
+            cartDrawer.classList.remove('hidden');
+            cartDrawer.classList.add('flex');
+        });
+        document.getElementById('close-cart').addEventListener('click', () => {
+            cartDrawer.classList.add('hidden');
+            cartDrawer.classList.remove('flex');
+        });
+        cartDrawer.addEventListener('click', (e) => {
+            if (e.target === cartDrawer) {
+                cartDrawer.classList.add('hidden');
+                cartDrawer.classList.remove('flex');
+            }
+        });
+
+        // ==================== CHECKOUT (PREX + GMAIL) ====================
+        const checkoutModal = document.getElementById('checkout-modal');
+        document.getElementById('btn-go-checkout').addEventListener('click', () => {
+            cartDrawer.classList.add('hidden');
+            cartDrawer.classList.remove('flex');
+
+            const totals = getCartTotals();
+            document.getElementById('checkout-prex-number').textContent = state.prexNumber || 'No configurado';
+            const prexLinkEl = document.getElementById('checkout-prex-link');
+            if (state.prexLink) {
+                prexLinkEl.href = state.prexLink;
+                prexLinkEl.classList.remove('hidden');
+                prexLinkEl.classList.add('block');
+            } else {
+                prexLinkEl.classList.add('hidden');
+                prexLinkEl.classList.remove('block');
+            }
+
+            document.getElementById('checkout-amount-uyu').textContent = `$U ${totals.totalUYU}`;
+            document.getElementById('checkout-amount-usd').textContent = `USD ${totals.totalUSD.toFixed(2)}`;
+
+            document.getElementById('checkout-step-form').classList.remove('hidden');
+            document.getElementById('checkout-step-done').classList.add('hidden');
+            checkoutModal.classList.remove('hidden');
+            checkoutModal.classList.add('flex');
+        });
+
+        document.getElementById('close-checkout').addEventListener('click', () => {
+            checkoutModal.classList.add('hidden');
+            checkoutModal.classList.remove('flex');
+        });
+
+        document.getElementById('btn-copy-prex').addEventListener('click', () => {
+            const text = state.prexNumber || '';
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Número de cuenta Prex copiado');
+        });
+
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const buyerName = document.getElementById('buyer-name').value.trim();
+            const buyerContact = document.getElementById('buyer-contact').value.trim();
+            const buyerCountry = document.getElementById('buyer-country').value;
+            const buyerNotes = document.getElementById('buyer-notes').value.trim();
+            const totals = getCartTotals();
+            const orderId = 'AL-' + Date.now().toString().slice(-6);
+
+            const itemsList = state.cart.map(item => {
+                const slot = state.slots.find(s => s.id === item.id);
+                return `- ${slot.title} x${item.qty} ($U ${Math.round(slot.priceUYU * item.qty)} / USD ${(slot.priceUSD * item.qty).toFixed(2)})`;
+            }).join('\n');
+
+            const orderSummary =
+                `Nuevo Pedido en AERXGRAFIA LDEA\n` +
+                `Orden: ${orderId}\n` +
+                `Fecha: ${new Date().toLocaleString('es-UY')}\n` +
+                `Cliente: ${buyerName}\n` +
+                `Contacto: ${buyerContact}\n` +
+                `País de envío: ${buyerCountry}\n` +
+                (buyerNotes ? `Notas: ${buyerNotes}\n` : '') +
+                `\nProductos:\n${itemsList}\n\n` +
+                `Moneda elegida: ${state.currency}\n` +
+                `Total UYU: $U ${totals.totalUYU}\n` +
+                `Total USD: USD ${totals.totalUSD.toFixed(2)}\n` +
+                `Pago a Prex N°: ${state.prexNumber || 'No configurado'}`;
+
+            // Guardar en historial
+            state.orders.unshift({
+                id: orderId,
+                date: new Date().toLocaleString('es-UY'),
+                buyerName,
+                buyerContact,
+                buyerCountry,
+                buyerNotes,
+                totalUYU: totals.totalUYU,
+                totalUSD: totals.totalUSD,
+                items: itemsList
+            });
+
+            // Preparar enlace de WhatsApp hacia el número configurado
+            const waNumber = (state.whatsapp || '').replace(/[^\d]/g, '');
+            const waBtn = document.getElementById('btn-send-whatsapp');
+            waBtn.href = waNumber
+                ? `https://wa.me/${waNumber}?text=${encodeURIComponent(orderSummary)}`
+                : `https://wa.me/?text=${encodeURIComponent(orderSummary)}`;
+
+            // Preparar enlace mailto hacia el Gmail configurado
+            const subject = encodeURIComponent(`Nuevo Pedido ${orderId} — AERXGRAFIA LDEA`);
+            const body = encodeURIComponent(orderSummary);
+            document.getElementById('btn-send-gmail').href = `mailto:${encodeURIComponent(state.gmail)}?subject=${subject}&body=${body}`;
+
+            // Mostrar paso final
+            document.getElementById('done-order-id').textContent = orderId;
+            document.getElementById('done-summary-box').textContent = orderSummary;
+            document.getElementById('checkout-step-form').classList.add('hidden');
+            document.getElementById('checkout-step-done').classList.remove('hidden');
+
+            // Vaciar carrito y actualizar
+            state.cart = [];
+            saveState('¡Pedido registrado con éxito!');
+            renderCart();
+            updateEditorUI();
+            document.getElementById('checkout-form').reset();
+
+            // Envío automático opcional vía FormSubmit
+            const statusEl = document.getElementById('formsubmit-status');
+            if (state.useFormSubmit && state.gmail) {
+                statusEl.classList.remove('hidden');
+                statusEl.className = 'text-xs font-semibold text-center px-3 py-2 rounded-xl bg-blue-50 text-brand-blue';
+                statusEl.textContent = 'Enviando aviso automático al Gmail del dueño...';
+                try {
+                    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(state.gmail)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            _subject: `Nuevo Pedido ${orderId} — AERXGRAFIA LDEA`,
+                            pedido: orderSummary
+                        })
+                    });
+                    if (res.ok) {
+                        statusEl.className = 'text-xs font-semibold text-center px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700';
+                        statusEl.textContent = '✓ Aviso automático enviado a Gmail.';
+                    } else {
+                        throw new Error('Respuesta no OK');
+                    }
+                } catch (err) {
+                    statusEl.className = 'text-xs font-semibold text-center px-3 py-2 rounded-xl bg-amber-50 text-amber-700';
+                    statusEl.textContent = 'No se pudo enviar automáticamente. Usá el botón "Enviar aviso al Gmail del dueño".';
+                }
+            } else {
+                statusEl.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btn-finish-done').addEventListener('click', () => {
+            checkoutModal.classList.add('hidden');
+            checkoutModal.classList.remove('flex');
+        });
+
+        // ==================== HISTORIAL DE PEDIDOS ====================
+        const ordersModal = document.getElementById('orders-modal');
+        document.getElementById('btn-open-orders').addEventListener('click', () => {
+            const list = document.getElementById('orders-list');
+            if (state.orders.length === 0) {
+                list.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Todavía no hay pedidos registrados.</p>';
+            } else {
+                list.innerHTML = state.orders.map(o => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-brand-blue">${escapeHtml(o.id)}</strong>
+                            <span class="text-slate-400 text-xs">${escapeHtml(o.date)}</span>
+                        </div>
+                        <p><strong>Cliente:</strong> ${escapeHtml(o.buyerName)} (${escapeHtml(o.buyerContact)})</p>
+                        ${o.buyerCountry ? `<p><strong>País:</strong> ${escapeHtml(o.buyerCountry)}</p>` : ''}
+                        <pre class="bg-white p-2 rounded-lg border border-slate-200 text-xs whitespace-pre-wrap font-sans">${escapeHtml(o.items)}</pre>
+                        <p class="font-bold text-brand-red">Total: $U ${o.totalUYU} / USD ${Number(o.totalUSD).toFixed(2)}</p>
+                    </div>
+                `).join('');
+            }
+            ordersModal.classList.remove('hidden');
+            ordersModal.classList.add('flex');
+        });
+        document.getElementById('close-orders-modal').addEventListener('click', () => {
+            ordersModal.classList.add('hidden');
+            ordersModal.classList.remove('flex');
+        });
+        document.getElementById('btn-clear-orders').addEventListener('click', () => {
+            state.orders = [];
+            saveState('Historial de pedidos limpiado');
+            updateEditorUI();
+            ordersModal.classList.add('hidden');
+            ordersModal.classList.remove('flex');
+        });
+
+        function renderAll() {
+            updateCurrencyUI();
+            updateEditorUI();
+            renderGrid();
+            renderCart();
+        }
+
+        window.addEventListener('DOMContentLoaded', renderAll);
+    </script>
+</body>
+</html>
