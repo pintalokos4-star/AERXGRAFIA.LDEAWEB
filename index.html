@@ -898,15 +898,27 @@
 
     bindGridEvents();
 }
-            // Cliente: Agregar al carrito
-            document.querySelectorAll('.add-to-cart').forEach(btn => {
-                btn.addEventListener('click', () => addToCart(Number(btn.dataset.idx)));
-            });
-            // Cliente: Vista previa
-            document.querySelectorAll('.preview-trigger').forEach(el => {
-                el.addEventListener('click', () => openPreview(Number(el.dataset.idx)));
-            });
+          function bindGridEvents() {
+    // Cliente: Agregar al carrito
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(Number(btn.dataset.idx)));
+    });
 
+    // Cliente: Vista previa
+    document.querySelectorAll('.preview-trigger').forEach(el => {
+        el.addEventListener('click', () => openPreview(Number(el.dataset.idx)));
+    });
+
+    // Editor: Publicar / Ocultar
+    document.querySelectorAll('.toggle-publish').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            state.slots[idx].published = !state.slots[idx].published;
+            saveSlotToSupabase(idx, true);
+            renderGrid();
+        });
+    });
+}
             // Editor: Publicar / Ocultar
             document.querySelectorAll('.toggle-publish').forEach(btn => {
                 btn.addEventListener('click', () => {
