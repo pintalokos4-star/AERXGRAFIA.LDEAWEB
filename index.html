@@ -576,30 +576,35 @@
             settingsSaveTimer = setTimeout(saveStoreSettingsToSupabase, 650);
         }
 
-        async function loadProductsFromSupabase() {
-            const { data, error } = await supabaseClient
-                .from('products')
-                .select('slot, name, price_usd, price_uyu, image_url, published')
-                .gte('slot', 0)
-                .lte('slot', 3)
-                .order('slot', { ascending: true });
-            if (error) throw error;
+      async function loadProductsFromSupabase() {
+    const { data, error } = await supabaseClient
+        .from('products')
+        .select('slot, name, price_USD, price_UYU, image_URL, published')
+        .gte('slot', 0)
+        .lte('slot', 3)
+        .order('slot', { ascending: true });
 
-            const slots = JSON.parse(JSON.stringify(defaultState.slots));
-            (data || []).forEach(row => {
-                const idx = Number(row.slot);
-                if (!Number.isInteger(idx) || idx < 0 || idx > 3) return;
-                slots[idx] = {
-                    id: idx,
-                    title: row.name || `Diseño #${idx + 1}`,
-                    priceUSD: Number(row.price_usd || 0),
-                    priceUYU: Number(row.price_uyu || 0),
-                    image: row.image_url || null,
-                    published: row.published !== false
-                };
-            });
-            state.slots = slots;
-        }
+    if (error) throw error;
+
+    const slots = JSON.parse(JSON.stringify(defaultState.slots));
+
+    (data || []).forEach(row => {
+        const idx = Number(row.slot);
+
+        if (!Number.isInteger(idx) || idx < 0 || idx > 3) return;
+
+        slots[idx] = {
+            id: idx,
+            title: row.name || `Diseño #${idx + 1}`,
+            priceUSD: Number(row.price_USD || 0),
+            priceUYU: Number(row.price_UYU || 0),
+            image: row.image_URL || null,
+            published: row.published !== false
+        };
+    });
+
+    state.slots = slots;
+}
 
         async function saveSlotToSupabase(idx, showMessage = false) {
             if (!isEditorMode) {
@@ -819,7 +824,26 @@
                                 <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
                             ` : `
                                 <div class="text-center p-4 pointer-events-none">
-                                    <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-2">
+                                    <div c  const isAvailable = slot.published && Boolean(slot.image);
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col';
+
+                if (isEditorMode) {
+                    // Vista en Modo Editor
+                    card.innerHTML = `
+                        <div class="px-4 py-2.5 flex items-center justify-between ${slot.published ? 'bg-brand-blue text-white' : 'bg-slate-600 text-white'}">
+                            <span class="text-xs font-black uppercase tracking-wider">Ventana #${idx + 1}</span>
+                            <button type="button" class="toggle-publish text-[11px] font-bold px-2.5 py-1 rounded-full ${slot.published ? 'bg-brand-red text-white' : 'bg-emerald-500 text-white'} cursor-pointer" data-idx="${idx}">
+                                ${slot.published ? 'Ocultar' : 'Publicar'}
+                            </button>
+                        </div>
+
+                        <div class="drop-zone relative aspect-square bg-checkerboard flex items-center justify-center border-b-2 border-dashed border-slate-300 cursor-pointer overflow-hidden" data-idx="${idx}">
+                            <input type="file" accept="image/*" id="file-input-${idx}" class="hidden" data-idx="${idx}">
+                            ${slot.image ? `
+                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow">
+                                <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
+                            ` : `lass="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-2">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                                     </div>
                                     <p class="text-xs font-bold text-slate-700">Subir o arrastrar sticker</p>
