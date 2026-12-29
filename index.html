@@ -606,33 +606,40 @@
     state.slots = slots;
 }
 
-        async function saveSlotToSupabase(idx, showMessage = false) {
-            if (!isEditorMode) {
-                showToast('Iniciá sesión para modificar el catálogo.');
-                return;
-            }
-            const slot = state.slots[idx];
-            if (!slot) return;
-            const payload = {
-                slot: idx,
-                name: slot.title || `Diseño #${idx + 1}`,
-                category: 'Diseño',
-                description: '',
-                price_usd: Number(slot.priceUSD || 0),
-                price_uyu: Number(slot.priceUYU || 0),
-                image_url: slot.image || null,
-                published: Boolean(slot.published)
-            };
-            const { error } = await supabaseClient
-                .from('products')
-                .upsert(payload, { onConflict: 'slot' });
-            if (error) {
-                console.error('Error guardando diseño:', error);
-                showToast('No se pudo guardar en la base de datos: ' + error.message);
-                return;
-            }
-            if (showMessage) showToast('Diseño guardado para todos los visitantes.');
-        }
+       async function saveSlotToSupabase(idx, showMessage = false) {
+    if (!isEditorMode) {
+        showToast('Iniciá sesión para modificar el catálogo.');
+        return;
+    }
+
+    const slot = state.slots[idx];
+    if (!slot) return;
+
+    const payload = {
+        slot: idx,
+        name: slot.title || `Diseño #${idx + 1}`,
+        category: 'Diseño',
+        description: '',
+        price_USD: Number(slot.priceUSD || 0),
+        price_UYU: Number(slot.priceUYU || 0),
+        image_URL: slot.image || null,
+        published: Boolean(slot.published)
+    };
+
+    const { error } = await supabaseClient
+        .from('products')
+        .upsert(payload, { onConflict: 'slot' });
+
+    if (error) {
+        console.error('Error guardando diseño:', error);
+        showToast('No se pudo guardar en la base de datos: ' + error.message);
+        return;
+    }
+
+    if (showMessage) {
+        showToast('Diseño guardado para todos los visitantes.');
+    }
+}
 
         function queueSlotSave(idx) {
             clearTimeout(slotSaveTimers[idx]);
