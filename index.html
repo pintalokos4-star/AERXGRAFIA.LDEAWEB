@@ -799,129 +799,105 @@
 
         // ==================== RENDER DE LAS 4 VENTANAS ====================
         function renderGrid() {
-            const grid = document.getElementById('stickers-grid');
-            grid.innerHTML = '';
+    const grid = document.getElementById('stickers-grid');
+    grid.innerHTML = '';
 
-            state.slots.forEach((slot, idx) => {
-                const isAvailable = slot.published && Boolean(slot.image);
-                const card = document.createElement('article');
-                card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col';
+    state.slots.forEach((slot, idx) => {
+        const isAvailable = slot.published && Boolean(slot.image);
+        const card = document.createElement('article');
 
-                if (isEditorMode) {
-                    // Vista en Modo Editor
-                    card.innerHTML = `
-                        <div class="px-4 py-2.5 flex items-center justify-between ${slot.published ? 'bg-brand-blue text-white' : 'bg-slate-600 text-white'}">
-                            <span class="text-xs font-black uppercase tracking-wider">Ventana #${idx + 1}</span>
-                            <button type="button" class="toggle-publish text-[11px] font-bold px-2.5 py-1 rounded-full ${slot.published ? 'bg-brand-red text-white' : 'bg-emerald-500 text-white'} cursor-pointer" data-idx="${idx}">
-                                ${slot.published ? 'Ocultar' : 'Publicar'}
-                            </button>
-                        </div>
+        card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col';
 
-                        <div class="drop-zone relative aspect-square bg-checkerboard flex items-center justify-center border-b-2 border-dashed border-slate-300 cursor-pointer overflow-hidden" data-idx="${idx}">
-                            <input type="file" accept="image/*" id="file-input-${idx}" class="hidden" data-idx="${idx}">
-                            ${slot.image ? `
-                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow">
-                                <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
-                            ` : `
-                                <div class="text-center p-4 pointer-events-none">
-                                    <div c  const isAvailable = slot.published && Boolean(slot.image);
-                const card = document.createElement('article');
-                card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col';
+        if (isEditorMode) {
+            card.innerHTML = `
+                <div class="px-4 py-2.5 flex items-center justify-between ${slot.published ? 'bg-brand-blue text-white' : 'bg-slate-600 text-white'}">
+                    <span class="text-xs font-black uppercase tracking-wider">Ventana #${idx + 1}</span>
+                    <button type="button" class="toggle-publish text-[11px] font-bold px-2.5 py-1 rounded-full ${slot.published ? 'bg-brand-red text-white' : 'bg-emerald-500 text-white'} cursor-pointer" data-idx="${idx}">
+                        ${slot.published ? 'Ocultar' : 'Publicar'}
+                    </button>
+                </div>
 
-                if (isEditorMode) {
-                    // Vista en Modo Editor
-                    card.innerHTML = `
-                        <div class="px-4 py-2.5 flex items-center justify-between ${slot.published ? 'bg-brand-blue text-white' : 'bg-slate-600 text-white'}">
-                            <span class="text-xs font-black uppercase tracking-wider">Ventana #${idx + 1}</span>
-                            <button type="button" class="toggle-publish text-[11px] font-bold px-2.5 py-1 rounded-full ${slot.published ? 'bg-brand-red text-white' : 'bg-emerald-500 text-white'} cursor-pointer" data-idx="${idx}">
-                                ${slot.published ? 'Ocultar' : 'Publicar'}
-                            </button>
-                        </div>
-
-                        <div class="drop-zone relative aspect-square bg-checkerboard flex items-center justify-center border-b-2 border-dashed border-slate-300 cursor-pointer overflow-hidden" data-idx="${idx}">
-                            <input type="file" accept="image/*" id="file-input-${idx}" class="hidden" data-idx="${idx}">
-                            ${slot.image ? `
-                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow">
-                                <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
-                            ` : `lass="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-2">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                    </div>
-                                    <p class="text-xs font-bold text-slate-700">Subir o arrastrar sticker</p>
-                                </div>
-                            `}
-                        </div>
-
-                        <div class="p-4 space-y-3 flex-1 flex flex-col">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Título del diseño</label>
-                                <input type="text" class="edit-title w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-brand-blue outline-none" value="${escapeHtml(slot.title)}" data-idx="${idx}">
+                <div class="drop-zone relative aspect-square bg-checkerboard flex items-center justify-center border-b-2 border-dashed border-slate-300 cursor-pointer overflow-hidden" data-idx="${idx}">
+                    <input type="file" accept="image/*" id="file-input-${idx}" class="hidden" data-idx="${idx}">
+                    ${slot.image ? `
+                        <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow">
+                        <button type="button" class="remove-img absolute top-2 right-2 bg-brand-red text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer" data-idx="${idx}">Quitar</button>
+                    ` : `
+                        <div class="text-center p-4 pointer-events-none">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio UYU ($U)</label>
-                                    <input type="number" step="1" min="0" class="edit-uyu w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-blue focus:border-brand-blue outline-none" value="${slot.priceUYU}" data-idx="${idx}">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio USD ($)</label>
-                                    <input type="number" step="0.1" min="0" class="edit-usd w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-red focus:border-brand-red outline-none" value="${Number(slot.priceUSD).toFixed(2)}" data-idx="${idx}">
-                                </div>
-                            </div>
-                            <button type="button" class="btn-upload-trigger mt-auto w-full py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-bold cursor-pointer" data-idx="${idx}">
-                                ${slot.image ? 'Cambiar imagen' : 'Elegir imagen'}
-                            </button>
+                            <p class="text-xs font-bold text-slate-700">Subir o arrastrar sticker</p>
                         </div>
-                    `;
-                } else {
-                    // Vista Cliente
-                    card.innerHTML = `
-                        <div class="relative aspect-square bg-checkerboard flex items-center justify-center p-4 overflow-hidden ${isAvailable ? 'sticker-container cursor-pointer preview-trigger' : ''}" data-idx="${idx}">
-                            ${slot.published && slot.image ? `
-                                <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow select-none">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-brand-blue text-white text-[10px] font-black uppercase tracking-wider shadow">Sticker</span>
-                            ` : `
-                                <div class="text-center p-4">
-                                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-200/80 text-slate-400 flex items-center justify-center mb-3 font-black text-xl">
-                                        ?
-                                    </div>
-                                    <p class="text-sm font-black text-slate-500 uppercase tracking-wide">Próximamente</p>
-                                    <p class="text-xs text-slate-400 mt-1">Nuevo diseño en camino</p>
-                                </div>
-                            `}
+                    `}
+                </div>
+
+                <div class="p-4 space-y-3 flex-1 flex flex-col">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Título del diseño</label>
+                        <input type="text" class="edit-title w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-brand-blue outline-none" value="${escapeHtml(slot.title)}" data-idx="${idx}">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio UYU ($U)</label>
+                            <input type="number" step="1" min="0" class="edit-uyu w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-blue focus:border-brand-blue outline-none" value="${slot.priceUYU}" data-idx="${idx}">
                         </div>
-
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-3 border-t border-slate-100">
-                            <div>
-                                <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(slot.published ? slot.title : 'Próximamente')}</h3>
-                                ${isAvailable ? `
-                                    <p class="text-xl font-black text-brand-red mt-0.5">${formatPrice(slot)}</p>
-                                    <p class="text-[11px] font-semibold text-slate-400">
-                                        Equiv: ${formatPrice(slot, state.currency === 'UYU' ? 'USD' : 'UYU')}
-                                    </p>
-                                ` : `
-                                    <p class="text-sm font-bold text-slate-400 mt-1">No disponible aún</p>
-                                `}
-                            </div>
-
-                            ${isAvailable ? `
-                                <button type="button" class="add-to-cart w-full py-2.5 rounded-xl bg-brand-blue hover:bg-brand-red text-white text-sm font-bold transition-colors shadow-sm cursor-pointer active:scale-95" data-idx="${idx}">
-                                    Agregar al carrito
-                                </button>
-                            ` : `
-                                <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-bold cursor-not-allowed">
-                                    Próximamente
-                                </button>
-                            `}
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Precio USD ($)</label>
+                            <input type="number" step="0.1" min="0" class="edit-usd w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-brand-red focus:border-brand-red outline-none" value="${Number(slot.priceUSD).toFixed(2)}" data-idx="${idx}">
                         </div>
-                    `;
-                }
+                    </div>
+                    <button type="button" class="btn-upload-trigger mt-auto w-full py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-bold cursor-pointer" data-idx="${idx}">
+                        ${slot.image ? 'Cambiar imagen' : 'Elegir imagen'}
+                    </button>
+                </div>
+            `;
+        } else {
+            card.innerHTML = `
+                <div class="relative aspect-square bg-checkerboard flex items-center justify-center p-4 overflow-hidden ${isAvailable ? 'sticker-container cursor-pointer preview-trigger' : ''}" data-idx="${idx}">
+                    ${slot.published && slot.image ? `
+                        <img src="${slot.image}" alt="${escapeHtml(slot.title)}" class="w-4/5 h-4/5 object-contain sticker-shadow select-none">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-brand-blue text-white text-[10px] font-black uppercase tracking-wider shadow">Sticker</span>
+                    ` : `
+                        <div class="text-center p-4">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-200/80 text-slate-400 flex items-center justify-center mb-3 font-black text-xl">?</div>
+                            <p class="text-sm font-black text-slate-500 uppercase tracking-wide">Próximamente</p>
+                            <p class="text-xs text-slate-400 mt-1">Nuevo diseño en camino</p>
+                        </div>
+                    `}
+                </div>
 
-                grid.appendChild(card);
-            });
+                <div class="p-4 flex-1 flex flex-col justify-between gap-3 border-t border-slate-100">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(slot.published ? slot.title : 'Próximamente')}</h3>
+                        ${isAvailable ? `
+                            <p class="text-xl font-black text-brand-red mt-0.5">${formatPrice(slot)}</p>
+                            <p class="text-[11px] font-semibold text-slate-400">
+                                Equiv: ${formatPrice(slot, state.currency === 'UYU' ? 'USD' : 'UYU')}
+                            </p>
+                        ` : `
+                            <p class="text-sm font-bold text-slate-400 mt-1">No disponible aún</p>
+                        `}
+                    </div>
 
-            bindGridEvents();
+                    ${isAvailable ? `
+                        <button type="button" class="add-to-cart w-full py-2.5 rounded-xl bg-brand-blue hover:bg-brand-red text-white text-sm font-bold transition-colors shadow-sm cursor-pointer active:scale-95" data-idx="${idx}">
+                            Agregar al carrito
+                        </button>
+                    ` : `
+                        <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-400 text-sm font-bold cursor-not-allowed">
+                            Próximamente
+                        </button>
+                    `}
+                </div>
+            `;
         }
 
-        function bindGridEvents() {
+        grid.appendChild(card);
+    });
+
+    bindGridEvents();
+}
             // Cliente: Agregar al carrito
             document.querySelectorAll('.add-to-cart').forEach(btn => {
                 btn.addEventListener('click', () => addToCart(Number(btn.dataset.idx)));
